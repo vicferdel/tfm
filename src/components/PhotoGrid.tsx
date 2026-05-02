@@ -1,0 +1,77 @@
+import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded'
+import PhotoLibraryRoundedIcon from '@mui/icons-material/PhotoLibraryRounded'
+import Masonry from '@mui/lab/Masonry'
+import { Box, CircularProgress, Paper, Stack, Typography } from '@mui/material'
+import type { RefObject } from 'react'
+
+import { PhotoCard } from '@/components/PhotoCard'
+import type { PhotoItem } from '@/types/photo'
+
+interface PhotoGridProps {
+  photos: PhotoItem[]
+  hasMore: boolean
+  onPhotoClick: (photoId: string) => void
+  sentinelRef: RefObject<HTMLDivElement | null>
+}
+
+export function PhotoGrid({
+  photos,
+  hasMore,
+  onPhotoClick,
+  sentinelRef,
+}: PhotoGridProps) {
+  if (photos.length === 0) {
+    return (
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 5,
+          borderRadius: 6,
+          textAlign: 'center',
+        }}
+      >
+        <Stack spacing={1.5} sx={{ alignItems: 'center' }}>
+          <PhotoLibraryRoundedIcon color="primary" sx={{ fontSize: 44 }} />
+          <Typography variant="h5" sx={{ fontWeight: 800 }}>
+            Aún no hay fotos para mostrar
+          </Typography>
+          <Typography color="text.secondary">
+            Importa imágenes desde el dispositivo o desde Google Photos para construir el mosaico.
+          </Typography>
+        </Stack>
+      </Paper>
+    )
+  }
+
+  return (
+    <Box>
+      <Masonry columns={{ xs: 1, sm: 2, md: 3, lg: 4 }} spacing={2}>
+        {photos.map((photo) => (
+          <PhotoCard key={photo.id} photo={photo} onClick={onPhotoClick} />
+        ))}
+      </Masonry>
+
+      <Stack
+        ref={sentinelRef}
+        spacing={1}
+        sx={{ py: 4, alignItems: 'center' }}
+      >
+        {hasMore ? (
+          <>
+            <CircularProgress size={28} />
+            <Typography variant="body2" color="text.secondary">
+              Cargando más miniaturas...
+            </Typography>
+          </>
+        ) : (
+          <>
+            <AutoAwesomeRoundedIcon color="secondary" />
+            <Typography variant="body2" color="text.secondary">
+              Fin del mosaico actual.
+            </Typography>
+          </>
+        )}
+      </Stack>
+    </Box>
+  )
+}

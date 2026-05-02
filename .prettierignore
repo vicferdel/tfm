@@ -1,0 +1,4 @@
+dist
+node_modules
+expo-shell/node_modules
+expo-shell/package-lock.json
