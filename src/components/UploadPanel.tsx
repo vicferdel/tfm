@@ -1,8 +1,9 @@
 import AddPhotoAlternateRoundedIcon from '@mui/icons-material/AddPhotoAlternateRounded'
+import FolderOpenRoundedIcon from '@mui/icons-material/FolderOpenRounded'
 import UploadRoundedIcon from '@mui/icons-material/UploadRounded'
 import { Alert, Box, Button, Chip, Grid, Paper, Stack, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 
 import { GooglePhotosConnect } from '@/components/GooglePhotosConnect'
@@ -13,12 +14,13 @@ export function UploadPanel() {
   const photosCount = useAppStore((state) => state.photos.length)
   const addPhotos = useAppStore((state) => state.addPhotos)
   const [error, setError] = useState<string | null>(null)
+  const folderInputRef = useRef<HTMLInputElement | null>(null)
 
   const handleDrop = useCallback(
-    (acceptedFiles: File[]) => {
+    async (acceptedFiles: File[]) => {
       try {
         setError(null)
-        const importedPhotos = importLocalFiles(acceptedFiles)
+        const importedPhotos = await importLocalFiles(acceptedFiles)
         addPhotos(importedPhotos)
       } catch (uploadError) {
         setError(
@@ -31,6 +33,28 @@ export function UploadPanel() {
     [addPhotos],
   )
 
+  useEffect(() => {
+    const input = folderInputRef.current
+
+    if (!input) {
+      return
+    }
+
+    input.setAttribute('webkitdirectory', '')
+    input.setAttribute('directory', '')
+  }, [])
+
+  const openFolderPicker = useCallback(() => {
+    const input = folderInputRef.current
+
+    if (!input) {
+      return
+    }
+
+    input.value = ''
+    input.click()
+  }, [])
+
   const { getInputProps, getRootProps, isDragActive, open } = useDropzone({
     accept: {
       'image/*': [],
@@ -38,7 +62,7 @@ export function UploadPanel() {
     multiple: true,
     noClick: true,
     onDrop: (acceptedFiles) => {
-      handleDrop(acceptedFiles)
+      void handleDrop(acceptedFiles)
     },
   })
 
@@ -102,25 +126,47 @@ export function UploadPanel() {
               }}
             >
               <input {...getInputProps()} />
+              <input
+                ref={folderInputRef}
+                accept="image/*"
+                hidden
+                multiple
+                onChange={(event) => {
+                  void handleDrop(Array.from(event.target.files ?? []))
+                }}
+                type="file"
+              />
               <Stack spacing={1.5} sx={{ alignItems: 'center' }}>
                 <UploadRoundedIcon color="primary" sx={{ fontSize: 42 }} />
                 <Typography variant="h6" sx={{ fontWeight: 700 }}>
                   {isDragActive
                     ? 'Suelta las imágenes aquí'
-                    : 'Arrastra fotos o impórtalas desde tu dispositivo'}
+                    : 'Arrastra fotos o cárgalas desde tu dispositivo'}
                 </Typography>
                 <Typography color="text.secondary">
-                  Compatible con selección múltiple y galería móvil.
+                  Compatible con selección múltiple, galería móvil y carpetas del sistema.
                 </Typography>
-                <Button
-                  startIcon={<AddPhotoAlternateRoundedIcon />}
-                  variant="contained"
-                  onClick={() => {
-                    open()
-                  }}
-                >
-                  Seleccionar fotos
-                </Button>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
+                  <Button
+                    startIcon={<AddPhotoAlternateRoundedIcon />}
+                    variant="contained"
+                    onClick={() => {
+                      open()
+                    }}
+                  >
+                    Seleccionar fotos
+                  </Button>
+                  <Button
+                    startIcon={<FolderOpenRoundedIcon />}
+                    variant="outlined"
+                    onClick={openFolderPicker}
+                  >
+                    Seleccionar carpeta
+                  </Button>
+                </Stack>
+                <Typography variant="body2" color="text.secondary">
+                  La carga por carpeta importa también las imágenes de las subcarpetas.
+                </Typography>
               </Stack>
             </Box>
 

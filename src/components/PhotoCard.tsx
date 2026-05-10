@@ -1,7 +1,7 @@
 import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded'
 import ImageRoundedIcon from '@mui/icons-material/ImageRounded'
 import { Box, Card, CardActionArea, Chip, Skeleton, Stack, Typography } from '@mui/material'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import type { PhotoItem } from '@/types/photo'
 import { formatPhotoDate, getSourceLabel } from '@/utils/formatters'
@@ -14,6 +14,10 @@ interface PhotoCardProps {
 export function PhotoCard({ photo, onClick }: PhotoCardProps) {
   const [loaded, setLoaded] = useState(false)
 
+  useEffect(() => {
+    setLoaded(false)
+  }, [photo.thumbnail])
+
   return (
     <Card
       sx={{
@@ -22,11 +26,23 @@ export function PhotoCard({ photo, onClick }: PhotoCardProps) {
       }}
     >
       <CardActionArea onClick={() => onClick(photo.id)}>
-        <Box sx={{ position: 'relative' }}>
+        <Box
+          sx={{
+            position: 'relative',
+            overflow: 'hidden',
+            aspectRatio: '4 / 5',
+            bgcolor: (theme) =>
+              theme.palette.mode === 'light' ? 'rgba(22, 50, 63, 0.06)' : 'rgba(255,255,255,0.04)',
+          }}
+        >
           {!loaded ? (
             <Skeleton
               animation="wave"
-              sx={{ aspectRatio: '4 / 5', transform: 'none' }}
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                transform: 'none',
+              }}
               variant="rectangular"
             />
           ) : null}
@@ -38,10 +54,12 @@ export function PhotoCard({ photo, onClick }: PhotoCardProps) {
             onLoad={() => setLoaded(true)}
             src={photo.thumbnail}
             sx={{
-              display: loaded ? 'block' : 'none',
+              display: 'block',
               width: '100%',
-              aspectRatio: '4 / 5',
+              height: '100%',
               objectFit: 'cover',
+              opacity: loaded ? 1 : 0,
+              transition: 'opacity 180ms ease',
             }}
           />
 
@@ -72,7 +90,7 @@ export function PhotoCard({ photo, onClick }: PhotoCardProps) {
             {photo.name}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {photo.mimeType ?? 'image/*'}
+            {photo.album ?? photo.mimeType ?? 'image/*'}
           </Typography>
         </Box>
       </CardActionArea>

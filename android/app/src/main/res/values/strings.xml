@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">tfm.image.gallery</string>
+    <string name="title_activity_main">tfm.image.gallery</string>
+    <string name="package_name">tfm.image.gallery</string>
+    <string name="custom_url_scheme">tfm.image.gallery</string>
+</resources>

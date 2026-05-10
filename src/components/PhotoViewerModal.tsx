@@ -119,6 +119,11 @@ export function PhotoViewerModal({
             <Typography variant="body2" sx={{ color: alpha('#ffffff', 0.76) }}>
               {getSourceLabel(photo.source)} · {formatPhotoDate(photo.createdAt)}
             </Typography>
+            {photo.album ? (
+              <Typography variant="body2" sx={{ color: alpha('#ffffff', 0.62) }}>
+                {photo.album}
+              </Typography>
+            ) : null}
           </Box>
         </Toolbar>
       </AppBar>

@@ -10,12 +10,22 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.gradle
 *.local
 .env
 .env.*
 !.env.example
-expo-shell/.expo
-expo-shell/dist
+android/.gradle
+android/app/build
+android/app/build/outputs
+android/build
+android/build/reports
+android/local.properties
+ios/App/App/public
+ios/App/Pods
+ios/App/App.xcodeproj/xcuserdata
+ios/App/App.xcworkspace/xcuserdata
+ios/DerivedData
 
 # Editor directories and files
 .vscode/*

@@ -36,7 +36,7 @@ export function PhotoGrid({
             Aún no hay fotos para mostrar
           </Typography>
           <Typography color="text.secondary">
-            Importa imágenes desde el dispositivo o desde Google Photos para construir el mosaico.
+            Importa imágenes desde archivos, carpetas del sistema o Google Photos para construir el mosaico.
           </Typography>
         </Stack>
       </Paper>

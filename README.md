@@ -1,6 +1,6 @@
-# Mosaic Gallery
+# tfm.image.gallery
 
-Galería profesional en React + TypeScript + Material UI con grid masonry, visor fullscreen, carga local, OAuth preparado para Google Photos y shell Expo para Android.
+Galería profesional en React + TypeScript + Material UI con grid masonry, visor fullscreen, carga local, OAuth preparado para Google Photos y empaquetado móvil con Capacitor.
 
 ## Stack
 
@@ -11,7 +11,7 @@ Galería profesional en React + TypeScript + Material UI con grid masonry, visor
 - Zustand
 - ESLint 10
 - Prettier 3
-- Expo 54 en `expo-shell/`
+- Capacitor para Android e iOS
 
 ## Arranque
 
@@ -40,19 +40,20 @@ VITE_GOOGLE_CLIENT_ID=tu_client_id_google
 ```bash
 pnpm dev
 pnpm build
+pnpm build:mobile
+pnpm cap:sync
+pnpm cap:android
+pnpm cap:ios
 pnpm lint
 pnpm format
-pnpm mobile:start
-pnpm mobile:android
 ```
 
-## APK con Expo
+## Capacitor
+
+La app web también queda preparada para empaquetarse con Capacitor en Android e iOS usando `dist/` como origen:
 
 ```bash
-cd expo-shell
-pnpm install
-pnpm start
-pnpm dlx eas-cli build -p android --profile preview
+pnpm cap:sync
+pnpm cap:android
+pnpm cap:ios
 ```
-
-Antes del build define `EXPO_PUBLIC_WEB_URL` apuntando a tu despliegue web o a tu IP local para pruebas internas.

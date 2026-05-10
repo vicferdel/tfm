@@ -14,6 +14,7 @@ export interface PhotoItem {
   width?: number
   height?: number
   album?: string
+  relativePath?: string
 }
 
 export interface PhotoFilters {

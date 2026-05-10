@@ -3,7 +3,6 @@ import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded'
 import {
   AppBar,
   Box,
-  Chip,
   IconButton,
   Stack,
   Toolbar,
@@ -27,17 +26,17 @@ export function Header() {
       sx={{
         backdropFilter: 'blur(18px)',
         borderBottom: (theme) =>
-          `1px solid ${theme.palette.mode === 'light' ? alpha(theme.palette.primary.dark, 0.12) : alpha(theme.palette.common.white, 0.06)}`,
+          `1px solid ${theme.palette.mode === 'light' ? alpha(theme.palette.primary.dark, 0.18) : alpha(theme.palette.common.white, 0.06)}`,
         backgroundColor: (theme) =>
           alpha(
             theme.palette.mode === 'light'
               ? theme.palette.background.paper
               : theme.palette.background.default,
-            theme.palette.mode === 'light' ? 0.94 : 0.68,
+            theme.palette.mode === 'light' ? 0.98 : 0.68,
           ),
         boxShadow: (theme) =>
           theme.palette.mode === 'light'
-            ? `0 8px 24px ${alpha(theme.palette.primary.dark, 0.08)}`
+            ? `0 12px 28px ${alpha(theme.palette.primary.dark, 0.12)}`
             : 'none',
       }}
     >
@@ -48,36 +47,31 @@ export function Header() {
         }}
       >
         <Box sx={{ flexGrow: 1 }}>
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{ mb: 0.5, alignItems: 'center' }}
-          >
-            <Chip
-              label="React + MUI + Expo"
-              color="primary"
-              size="small"
-              sx={{
-                fontWeight: 700,
-              }}
-            />
-          </Stack>
           <Box
             sx={{
               display: 'inline-flex',
               maxWidth: '100%',
               border: (theme) =>
-                `1px solid ${theme.palette.mode === 'light' ? alpha(theme.palette.primary.dark, 0.12) : theme.palette.divider}`,
+                `1px solid ${theme.palette.mode === 'light' ? alpha(theme.palette.primary.dark, 0.18) : theme.palette.divider}`,
               bgcolor: (theme) =>
                 theme.palette.mode === 'light'
-                  ? alpha(theme.palette.primary.main, 0.08)
+                  ? alpha(theme.palette.primary.main, 0.12)
                   : alpha(theme.palette.background.paper, 0.42),
               px: 1.5,
               py: 0.75,
               borderRadius: 1.5,
             }}
           >
-            <Typography variant="h6" sx={{ fontWeight: 800 }}>
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: 800,
+                color: (theme) =>
+                  theme.palette.mode === 'light'
+                    ? theme.palette.primary.dark
+                    : theme.palette.text.primary,
+              }}
+            >
               {routeTitles[location.pathname] ?? 'Galería Premium'}
             </Typography>
           </Box>
@@ -89,8 +83,16 @@ export function Header() {
             color="inherit"
             onClick={toggleColorMode}
             sx={{
-              border: (theme) => `1px solid ${theme.palette.divider}`,
-              bgcolor: (theme) => alpha(theme.palette.background.paper, 0.7),
+              border: (theme) =>
+                `1px solid ${theme.palette.mode === 'light' ? alpha(theme.palette.primary.dark, 0.18) : theme.palette.divider}`,
+              bgcolor: (theme) =>
+                theme.palette.mode === 'light'
+                  ? alpha(theme.palette.primary.main, 0.08)
+                  : alpha(theme.palette.background.paper, 0.7),
+              color: (theme) =>
+                theme.palette.mode === 'light'
+                  ? theme.palette.primary.dark
+                  : theme.palette.text.primary,
             }}
           >
             {colorMode === 'light' ? <DarkModeRoundedIcon /> : <LightModeRoundedIcon />}

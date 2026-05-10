@@ -1,9 +1,21 @@
 import ArchitectureRoundedIcon from '@mui/icons-material/ArchitectureRounded'
 import CodeRoundedIcon from '@mui/icons-material/CodeRounded'
+import GroupIcon from '@mui/icons-material/GroupRounded'
+import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded'
 import MobileFriendlyRoundedIcon from '@mui/icons-material/MobileFriendlyRounded'
 import { Grid, Paper, Stack, Typography } from '@mui/material'
 
 const cards = [
+  {
+    title: 'Proyecto TFM UNIR',
+    body: 'Aplicación desarrollada como Trabajo de Fin de Máster (TFM) de la UNIR.',
+    icon: SchoolRoundedIcon,
+  },
+  {
+    title: 'Integrantes',
+    body: 'Julian Pérez Sampedro\nVictor Fernández del Valle',
+    icon: GroupIcon,
+  },
   {
     title: 'Arquitectura limpia',
     body: 'Separación por componentes, páginas, layout, hooks, servicios, store, utilidades, tema y tipos.',
@@ -11,12 +23,12 @@ const cards = [
   },
   {
     title: 'Frontend mantenible',
-    body: 'React 19, TypeScript fuerte, React Router 7, Zustand, ESLint flat config y Prettier.',
+    body: 'React 19, TypeScript, React Router 7, Zustand, ESLint flat config y Prettier.',
     icon: CodeRoundedIcon,
   },
   {
     title: 'Movilidad preparada',
-    body: 'Shell Expo dedicada para Android con perfiles EAS y WebView orientado a despliegues internos.',
+    body: 'Empaquetado móvil con Capacitor para distribuir la misma app web en Android e iOS.',
     icon: MobileFriendlyRoundedIcon,
   },
 ]
@@ -32,7 +44,9 @@ export function AboutPage() {
               <Typography variant="h6" sx={{ fontWeight: 800 }}>
                 {card.title}
               </Typography>
-              <Typography color="text.secondary">{card.body}</Typography>
+              <Typography color="text.secondary" sx={{ whiteSpace: 'pre-line' }}>
+                {card.body}
+              </Typography>
             </Stack>
           </Paper>
         </Grid>

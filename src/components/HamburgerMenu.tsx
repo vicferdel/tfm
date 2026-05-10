@@ -29,14 +29,34 @@ export function HamburgerMenu() {
         color="inherit"
         onClick={() => setMenuOpen(true)}
         sx={{
-          border: (theme) => `1px solid ${theme.palette.divider}`,
-          bgcolor: (theme) => alpha(theme.palette.background.paper, 0.7),
+          border: (theme) =>
+            `1px solid ${theme.palette.mode === 'light' ? alpha(theme.palette.primary.dark, 0.18) : theme.palette.divider}`,
+          bgcolor: (theme) =>
+            theme.palette.mode === 'light'
+              ? alpha(theme.palette.primary.main, 0.08)
+              : alpha(theme.palette.background.paper, 0.7),
+          color: (theme) =>
+            theme.palette.mode === 'light'
+              ? theme.palette.primary.dark
+              : theme.palette.text.primary,
         }}
       >
         <MenuRoundedIcon />
       </IconButton>
 
-      <Drawer anchor="right" open={menuOpen} onClose={() => setMenuOpen(false)}>
+      <Drawer
+        anchor="right"
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        slotProps={{
+          paper: {
+            sx: {
+              borderLeft: (theme) =>
+                `1px solid ${theme.palette.mode === 'light' ? alpha(theme.palette.primary.dark, 0.14) : theme.palette.divider}`,
+            },
+          },
+        }}
+      >
         <Box sx={{ p: 3 }}>
           <Stack
             direction="row"
@@ -79,6 +99,12 @@ export function HamburgerMenu() {
                     alignItems: 'flex-start',
                     px: 2,
                     py: 1.5,
+                    bgcolor: (theme) =>
+                      selected
+                        ? alpha(theme.palette.primary.main, theme.palette.mode === 'light' ? 0.14 : 0.18)
+                        : 'transparent',
+                    border: (theme) =>
+                      `1px solid ${selected ? alpha(theme.palette.primary.main, theme.palette.mode === 'light' ? 0.22 : 0.18) : 'transparent'}`,
                   }}
                 >
                   <ListItemIcon sx={{ minWidth: 44 }}>

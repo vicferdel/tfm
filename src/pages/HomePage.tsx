@@ -24,7 +24,7 @@ const featureCards = [
   {
     title: 'Preparada para APK',
     description:
-      'Incluye shell Expo con WebView y perfiles EAS para generar APK Android.',
+      'Incluye empaquetado con Capacitor para generar builds Android e iOS desde la misma app web.',
     icon: DarkModeRoundedIcon,
   },
 ]
@@ -64,10 +64,7 @@ export function HomePage() {
               <Typography variant="h1">
                 Tus fotos en un mosaico elegante, rápido y listo para móvil.
               </Typography>
-              <Typography sx={{ maxWidth: 720, opacity: 0.88 }}>
-                Proyecto React + TypeScript con MUI, filtros, visor fullscreen, lazy
-                loading e integración preparada para Expo Android.
-              </Typography>
+
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                 <Button
                   color="inherit"
@@ -96,7 +93,7 @@ export function HomePage() {
                   }}
                   variant="outlined"
                 >
-                  Ajustes y shell Expo
+                  Ajustes móviles
                 </Button>
               </Stack>
             </Stack>
@@ -128,24 +125,6 @@ export function HomePage() {
                 >
                   <Typography variant="overline">Tema</Typography>
                   <Typography variant="h3">2</Typography>
-                </Paper>
-              </Grid>
-              <Grid size={{ xs: 12 }}>
-                <Paper
-                  sx={{
-                    p: 2.5,
-                    borderRadius: 5,
-                    bgcolor: alpha('#ffffff', 0.12),
-                    color: '#ffffff',
-                  }}
-                >
-                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                    Pipeline listo
-                  </Typography>
-                  <Typography sx={{ opacity: 0.88 }}>
-                    Web app optimizada con shell Expo separada para distribuir APK
-                    interno mediante EAS Build.
-                  </Typography>
                 </Paper>
               </Grid>
             </Grid>

@@ -1,5 +1,5 @@
 {
-  "name": "tfm",
+  "name": "tfm.image.gallery",
   "private": true,
   "version": "0.0.0",
   "packageManager": "pnpm@10.30.1",
@@ -7,14 +7,21 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:mobile": "pnpm build && pnpm exec cap sync",
+    "cap:sync": "pnpm build && pnpm exec cap sync",
+    "cap:copy": "pnpm build && pnpm exec cap copy",
+    "cap:android": "pnpm exec cap open android",
+    "cap:apk": "sh -c 'if [ -x \"$HOME/.sdkman/candidates/java/current/bin/java\" ]; then JAVA_CANDIDATE=\"$HOME/.sdkman/candidates/java/current\"; elif [ -n \"$JAVA_HOME\" ] && [ -x \"$JAVA_HOME/bin/java\" ]; then JAVA_CANDIDATE=\"$JAVA_HOME\"; elif JAVA_17_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null); then JAVA_CANDIDATE=\"$JAVA_17_HOME\"; else JAVA_CANDIDATE=\"\"; fi; if [ -n \"$JAVA_CANDIDATE\" ]; then export JAVA_HOME=\"$JAVA_CANDIDATE\"; export PATH=\"$JAVA_HOME/bin:$PATH\"; fi; JAVA_VERSION=$(java -version 2>&1 | awk -F[\\\".] \"/version/ { if (\\$2 == 1) print \\$3; else print \\$2 }\"); if [ -z \"$JAVA_VERSION\" ] || [ \"$JAVA_VERSION\" -lt 17 ]; then echo \"Java 17+ requerido. Version detectada: ${JAVA_VERSION:-desconocida}. Instala JDK 17 y configura JAVA_HOME.\"; exit 1; fi; pnpm build && pnpm exec cap sync android && cd android && ./gradlew assembleDebug && echo && echo \"APK generado en: android/app/build/outputs/apk/debug/app-debug.apk\"'",
+    "cap:ios": "pnpm exec cap open ios",
     "lint": "eslint . --max-warnings=0",
     "preview": "vite preview --host",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "mobile:start": "pnpm --dir expo-shell start",
-    "mobile:android": "pnpm --dir expo-shell android"
+    "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@capacitor/android": "^8.3.3",
+    "@capacitor/core": "^8.3.3",
+    "@capacitor/ios": "^8.3.3",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource-variable/manrope": "^5.2.8",
@@ -30,6 +37,7 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.3.3",
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.12.2",
     "@types/react": "^19.2.14",
