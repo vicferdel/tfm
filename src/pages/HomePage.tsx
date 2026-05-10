@@ -114,19 +114,6 @@ export function HomePage() {
                   <Typography variant="h3">{totalPhotos}</Typography>
                 </Paper>
               </Grid>
-              <Grid size={{ xs: 6 }}>
-                <Paper
-                  sx={{
-                    p: 2,
-                    borderRadius: 5,
-                    bgcolor: alpha('#ffffff', 0.12),
-                    color: '#ffffff',
-                  }}
-                >
-                  <Typography variant="overline">Tema</Typography>
-                  <Typography variant="h3">2</Typography>
-                </Paper>
-              </Grid>
             </Grid>
           </Grid>
         </Grid>
