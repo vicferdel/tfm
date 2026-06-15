@@ -11,6 +11,8 @@ interface PhotoGridProps {
   photos: PhotoItem[]
   hasMore: boolean
   onPhotoClick: (photoId: string) => void
+  onPhotoDelete: (photoId: string) => void
+  onPhotoFindSimilar: (photoId: string) => void
   sentinelRef: RefObject<HTMLDivElement | null>
 }
 
@@ -18,6 +20,8 @@ export function PhotoGrid({
   photos,
   hasMore,
   onPhotoClick,
+  onPhotoDelete,
+  onPhotoFindSimilar,
   sentinelRef,
 }: PhotoGridProps) {
   if (photos.length === 0) {
@@ -47,7 +51,13 @@ export function PhotoGrid({
     <Box>
       <Masonry columns={{ xs: 1, sm: 2, md: 3, lg: 4 }} spacing={2}>
         {photos.map((photo) => (
-          <PhotoCard key={photo.id} photo={photo} onClick={onPhotoClick} />
+          <PhotoCard
+            key={photo.id}
+            photo={photo}
+            onClick={onPhotoClick}
+            onDelete={onPhotoDelete}
+            onFindSimilar={onPhotoFindSimilar}
+          />
         ))}
       </Masonry>
 

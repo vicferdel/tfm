@@ -4,9 +4,10 @@ import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded'
 import ViewQuiltRoundedIcon from '@mui/icons-material/ViewQuiltRounded'
 import { Box, Button, Grid, Paper, Stack, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { useAppStore } from '@/store/appStore'
+import { fetchPhotos } from '@/services/api'
 
 const featureCards = [
   {
@@ -16,22 +17,42 @@ const featureCards = [
     icon: ViewQuiltRoundedIcon,
   },
   {
-    title: 'Importación flexible',
+    title: 'Importación y análisis',
     description:
-      'Drag and drop, input múltiple y capa OAuth preparada para Google Photos.',
+      'Subida real al backend, pipeline CLIP, métricas de calidad y miniaturas automáticas.',
     icon: AutoAwesomeRoundedIcon,
   },
   {
-    title: 'Preparada para APK',
+    title: 'Sugerencias accionables',
     description:
-      'Incluye empaquetado con Capacitor para generar builds Android e iOS desde la misma app web.',
+      'Agrupa duplicados, recomienda qué conservar y nunca elimina archivos automáticamente.',
     icon: DarkModeRoundedIcon,
   },
 ]
 
 export function HomePage() {
   const navigate = useNavigate()
-  const totalPhotos = useAppStore((state) => state.photos.length)
+  const [totalPhotos, setTotalPhotos] = useState(0)
+
+  useEffect(() => {
+    let active = true
+
+    void fetchPhotos()
+      .then((photos) => {
+        if (active) {
+          setTotalPhotos(photos.length)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setTotalPhotos(0)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
     <Stack spacing={3}>

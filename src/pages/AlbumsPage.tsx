@@ -1,15 +1,28 @@
 import CollectionsBookmarkRoundedIcon from '@mui/icons-material/CollectionsBookmarkRounded'
+import DeviceHubRoundedIcon from '@mui/icons-material/DeviceHubRounded'
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded'
 import { Box, Button, Grid, Paper, Stack, Typography } from '@mui/material'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import { fetchPhotos } from '@/services/api'
 import { useAppStore } from '@/store/appStore'
+import type { PhotoItem } from '@/types/photo'
 import { buildAlbumSummaries } from '@/utils/photos'
 
 export function AlbumsPage() {
   const navigate = useNavigate()
-  const photos = useAppStore((state) => state.photos)
   const setFilter = useAppStore((state) => state.setFilter)
+  const [photos, setPhotos] = useState<PhotoItem[]>([])
+
+  useEffect(() => {
+    void fetchPhotos()
+      .then(setPhotos)
+      .catch(() => {
+        setPhotos([])
+      })
+  }, [])
+
   const albums = buildAlbumSummaries(photos)
 
   if (albums.length === 0) {
@@ -85,6 +98,31 @@ export function AlbumsPage() {
           </Paper>
         </Grid>
       ))}
+
+      <Grid size={{ xs: 12 }}>
+        <Paper variant="outlined" sx={{ p: 3, borderRadius: 6 }}>
+          <Stack spacing={1.5}>
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+              <DeviceHubRoundedIcon color="primary" />
+              <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                Detección de similitud
+              </Typography>
+            </Stack>
+            <Typography color="text.secondary">
+              Los álbumes siguen siendo una vista cronológica. La revisión de duplicados vive en la sección de grupos similares.
+            </Typography>
+            <Button
+              endIcon={<OpenInNewRoundedIcon />}
+              onClick={() => {
+                void navigate('/similar-groups')
+              }}
+              variant="contained"
+            >
+              Abrir grupos similares
+            </Button>
+          </Stack>
+        </Paper>
+      </Grid>
     </Grid>
   )
 }

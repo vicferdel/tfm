@@ -1,5 +1,6 @@
 import AddPhotoAlternateRoundedIcon from '@mui/icons-material/AddPhotoAlternateRounded'
 import FolderOpenRoundedIcon from '@mui/icons-material/FolderOpenRounded'
+import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded'
 import UploadRoundedIcon from '@mui/icons-material/UploadRounded'
 import { Alert, Box, Button, Chip, Grid, Paper, Stack, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
@@ -7,30 +8,41 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 
 import { GooglePhotosConnect } from '@/components/GooglePhotosConnect'
-import { importLocalFiles } from '@/services/photoImport'
-import { useAppStore } from '@/store/appStore'
+import { uploadPhotos } from '@/services/api'
 
-export function UploadPanel() {
-  const photosCount = useAppStore((state) => state.photos.length)
-  const addPhotos = useAppStore((state) => state.addPhotos)
+interface UploadPanelProps {
+  photosCount: number
+  onUploaded: () => Promise<void>
+}
+
+export function UploadPanel({ photosCount, onUploaded }: UploadPanelProps) {
   const [error, setError] = useState<string | null>(null)
+  const [isUploading, setIsUploading] = useState(false)
   const folderInputRef = useRef<HTMLInputElement | null>(null)
+  const cameraInputRef = useRef<HTMLInputElement | null>(null)
 
   const handleDrop = useCallback(
     async (acceptedFiles: File[]) => {
+      if (acceptedFiles.length === 0) {
+        return
+      }
+
       try {
         setError(null)
-        const importedPhotos = await importLocalFiles(acceptedFiles)
-        addPhotos(importedPhotos)
+        setIsUploading(true)
+        await uploadPhotos(acceptedFiles)
+        await onUploaded()
       } catch (uploadError) {
         setError(
           uploadError instanceof Error
             ? uploadError.message
             : 'No se pudieron importar las imágenes seleccionadas.',
         )
+      } finally {
+        setIsUploading(false)
       }
     },
-    [addPhotos],
+    [onUploaded],
   )
 
   useEffect(() => {
@@ -46,6 +58,17 @@ export function UploadPanel() {
 
   const openFolderPicker = useCallback(() => {
     const input = folderInputRef.current
+
+    if (!input) {
+      return
+    }
+
+    input.value = ''
+    input.click()
+  }, [])
+
+  const openCameraPicker = useCallback(() => {
+    const input = cameraInputRef.current
 
     if (!input) {
       return
@@ -98,13 +121,12 @@ export function UploadPanel() {
                   Carga tus fotos
                 </Typography>
                 <Typography color="text.secondary">
-                  Arrastra imágenes, abre la galería del móvil o sincroniza Google
-                  Photos.
+                  Arrastra imágenes, usa la cámara del móvil o sube carpetas completas para análisis.
                 </Typography>
               </Box>
 
               <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-                <Chip label={`${photosCount} fotos en memoria`} color="primary" />
+                <Chip label={`${photosCount} fotos indexadas`} color="primary" />
               </Stack>
             </Stack>
 
@@ -127,6 +149,17 @@ export function UploadPanel() {
             >
               <input {...getInputProps()} />
               <input
+                ref={cameraInputRef}
+                accept="image/*"
+                capture="environment"
+                hidden
+                multiple
+                onChange={(event) => {
+                  void handleDrop(Array.from(event.target.files ?? []))
+                }}
+                type="file"
+              />
+              <input
                 ref={folderInputRef}
                 accept="image/*"
                 hidden
@@ -141,10 +174,12 @@ export function UploadPanel() {
                 <Typography variant="h6" sx={{ fontWeight: 700 }}>
                   {isDragActive
                     ? 'Suelta las imágenes aquí'
-                    : 'Arrastra fotos o cárgalas desde tu dispositivo'}
+                    : isUploading
+                      ? 'Subiendo y analizando imágenes...'
+                      : 'Arrastra fotos o cárgalas desde tu dispositivo'}
                 </Typography>
                 <Typography color="text.secondary">
-                  Compatible con selección múltiple, galería móvil y carpetas del sistema.
+                  Compatible con selección múltiple, captura móvil y carpetas del sistema.
                 </Typography>
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
                   <Button
@@ -157,6 +192,13 @@ export function UploadPanel() {
                     Seleccionar fotos
                   </Button>
                   <Button
+                    startIcon={<PhotoCameraRoundedIcon />}
+                    variant="outlined"
+                    onClick={openCameraPicker}
+                  >
+                    Capturar foto
+                  </Button>
+                  <Button
                     startIcon={<FolderOpenRoundedIcon />}
                     variant="outlined"
                     onClick={openFolderPicker}
@@ -165,7 +207,7 @@ export function UploadPanel() {
                   </Button>
                 </Stack>
                 <Typography variant="body2" color="text.secondary">
-                  La carga por carpeta importa también las imágenes de las subcarpetas.
+                  El backend genera miniaturas, embeddings y sugerencias sin borrar nada automáticamente.
                 </Typography>
               </Stack>
             </Box>
@@ -190,8 +232,7 @@ export function UploadPanel() {
             </Typography>
             <GooglePhotosConnect />
             <Alert severity="warning" sx={{ borderRadius: 4 }}>
-              Dropbox, OneDrive e iCloud quedan preparados a nivel de arquitectura y
-              filtros.
+              Google Photos queda como importador futuro. El MVP actual organiza las fotos ya subidas al backend.
             </Alert>
           </Stack>
         </Paper>

@@ -4,6 +4,8 @@ import CollectionsRoundedIcon from '@mui/icons-material/CollectionsRounded'
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded'
 import InfoRoundedIcon from '@mui/icons-material/InfoRounded'
 import PhotoLibraryRoundedIcon from '@mui/icons-material/PhotoLibraryRounded'
+import PlaylistRemoveRoundedIcon from '@mui/icons-material/PlaylistRemoveRounded'
+import RuleFolderRoundedIcon from '@mui/icons-material/RuleFolderRounded'
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded'
 
 export interface NavigationItem {
@@ -39,6 +41,18 @@ export const navigationItems: NavigationItem[] = [
     description: 'Agrupaciones inteligentes',
   },
   {
+    label: 'Similares',
+    path: '/similar-groups',
+    icon: RuleFolderRoundedIcon,
+    description: 'Grupos detectados por IA',
+  },
+  {
+    label: 'Sugerencias',
+    path: '/suggestions',
+    icon: PlaylistRemoveRoundedIcon,
+    description: 'Revisión antes de borrar',
+  },
+  {
     label: 'Configuración',
     path: '/settings',
     icon: SettingsRoundedIcon,
@@ -56,6 +70,8 @@ export const routeTitles: Record<string, string> = {
   '/': 'Galería Premium',
   '/photos': 'TFM',
   '/albums': 'Álbumes Dinámicos',
+  '/similar-groups': 'Grupos Similares',
+  '/suggestions': 'Sugerencias de Eliminación',
   '/settings': 'Ajustes',
   '/about': 'Acerca del Proyecto',
 }
