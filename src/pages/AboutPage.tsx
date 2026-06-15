@@ -1,8 +1,8 @@
 import ArchitectureRoundedIcon from '@mui/icons-material/ArchitectureRounded'
 import CodeRoundedIcon from '@mui/icons-material/CodeRounded'
 import GroupIcon from '@mui/icons-material/GroupRounded'
-import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded'
 import MobileFriendlyRoundedIcon from '@mui/icons-material/MobileFriendlyRounded'
+import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded'
 import { Grid, Paper, Stack, Typography } from '@mui/material'
 
 const cards = [

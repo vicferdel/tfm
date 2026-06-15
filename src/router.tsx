@@ -7,6 +7,8 @@ import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PhotosPage } from '@/pages/PhotosPage'
 import { SettingsPage } from '@/pages/SettingsPage'
+import { SimilarityGroupsPage } from '@/pages/SimilarityGroupsPage'
+import { SuggestionsPage } from '@/pages/SuggestionsPage'
 
 const router = createBrowserRouter([
   {
@@ -24,6 +26,14 @@ const router = createBrowserRouter([
       {
         path: 'albums',
         element: <AlbumsPage />,
+      },
+      {
+        path: 'similar-groups',
+        element: <SimilarityGroupsPage />,
+      },
+      {
+        path: 'suggestions',
+        element: <SuggestionsPage />,
       },
       {
         path: 'settings',

@@ -1,0 +1,34 @@
+[project]
+name = "photo-mvp-backend"
+version = "0.1.0"
+description = "FastAPI backend for photo similarity MVP"
+requires-python = ">=3.11"
+dependencies = [
+  "alembic>=1.14.0",
+  "celery[redis]>=5.4.0",
+  "fastapi>=0.116.0",
+  "numpy>=2.1.0",
+  "opencv-python-headless>=4.10.0.84",
+  "pillow>=11.1.0",
+  "psycopg[binary]>=3.2.0",
+  "pydantic-settings>=2.8.0",
+  "python-multipart>=0.0.18",
+  "qdrant-client>=1.12.0",
+  "scikit-image>=0.25.0",
+  "sentence-transformers>=3.4.0",
+  "sqlalchemy>=2.0.37",
+  "uvicorn[standard]>=0.35.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.28.0",
+  "pytest>=8.3.0",
+]
+brisque = [
+  "imquality[brisque]>=1.2.3",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
