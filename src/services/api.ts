@@ -203,6 +203,16 @@ export async function deletePhoto(photoId: string) {
   }
 }
 
+export async function deletePhotos(photoIds: string[]) {
+  return request<{ deleted_count: number; message: string }>('/photos/bulk-delete', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ photo_ids: photoIds }),
+  })
+}
+
 export async function fetchSimilarPhotos(photoId: string) {
   const response = await request<{ items: ApiSimilarPhoto[] }>(`/photos/${photoId}/similar`)
   return response.items.map<SimilarPhotoMatch>((item) => ({

@@ -96,6 +96,10 @@ class DecisionPayload(BaseModel):
     note: str | None = None
 
 
+class BulkPhotoDeletePayload(BaseModel):
+    photo_ids: list[UUID]
+
+
 class DecisionResponse(BaseModel):
     photo_id: UUID
     decision_type: DecisionType
@@ -104,4 +108,9 @@ class DecisionResponse(BaseModel):
 
 
 class SimilarityRebuildResponse(BaseModel):
+    message: str
+
+
+class BulkPhotoDeleteResponse(BaseModel):
+    deleted_count: int
     message: str

@@ -111,9 +111,6 @@ export function PhotoViewerModal({
         }}
       >
         <Toolbar sx={{ gap: 2 }}>
-          <IconButton edge="start" onClick={onClose} sx={{ color: '#ffffff' }}>
-            <CloseRoundedIcon />
-          </IconButton>
           <Box sx={{ flexGrow: 1 }}>
             <Typography sx={{ color: '#ffffff', fontWeight: 700 }}>{photo.name}</Typography>
             <Typography variant="body2" sx={{ color: alpha('#ffffff', 0.76) }}>
@@ -125,6 +122,9 @@ export function PhotoViewerModal({
               </Typography>
             ) : null}
           </Box>
+          <IconButton edge="end" onClick={onClose} sx={{ color: '#ffffff' }}>
+            <CloseRoundedIcon />
+          </IconButton>
         </Toolbar>
       </AppBar>
 

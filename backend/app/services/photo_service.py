@@ -50,6 +50,13 @@ class PhotoService:
         db.refresh(photo)
         return photo
 
+    def get_photo_by_sha256(self, db: Session, sha256: str) -> Photo | None:
+        return db.execute(
+            select(Photo)
+            .where(Photo.sha256 == sha256)
+            .options(selectinload(Photo.quality_metrics), selectinload(Photo.decisions))
+        ).scalar_one_or_none()
+
     def get_photo(self, db: Session, photo_id: UUID) -> Photo | None:
         return db.execute(
             select(Photo)
@@ -168,6 +175,31 @@ class PhotoService:
             path = Path(raw_path)
             if path.exists():
                 path.unlink()
+
+    def delete_photos(self, db: Session, photos: list[Photo]) -> list[UUID]:
+        if not photos:
+            return []
+
+        photo_ids = [photo.id for photo in photos]
+        paths_to_remove = []
+        for photo in photos:
+            paths_to_remove.extend([photo.storage_path, photo.thumbnail_path])
+
+        db.execute(delete(DeletionSuggestion))
+        db.execute(delete(SimilarityGroupItem))
+        db.execute(delete(SimilarityGroup))
+        for photo in photos:
+            db.delete(photo)
+        db.commit()
+
+        for raw_path in paths_to_remove:
+            if not raw_path:
+                continue
+            path = Path(raw_path)
+            if path.exists():
+                path.unlink()
+
+        return photo_ids
 
     def list_similar_photos(self, photo: Photo, photos_by_id: dict[UUID, Photo]) -> list[tuple[Photo, float]]:
         if photo.quality_metrics is None:

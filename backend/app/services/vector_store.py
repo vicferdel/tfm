@@ -10,7 +10,7 @@ from qdrant_client.http import models as qmodels
 
 class VectorStoreService:
     def __init__(self) -> None:
-        self.client = QdrantClient(url=settings.qdrant_url)
+        self.client = QdrantClient(url=settings.qdrant_url, check_compatibility=False)
         self._initialized = False
 
     def _ensure_collection(self) -> None:
@@ -43,6 +43,16 @@ class VectorStoreService:
         self.client.delete(
             collection_name=settings.qdrant_collection_name,
             points_selector=[str(photo_id)],
+            wait=True,
+        )
+
+    def delete_photo_embeddings(self, photo_ids: list[UUID]) -> None:
+        if not photo_ids:
+            return
+        self._ensure_collection()
+        self.client.delete(
+            collection_name=settings.qdrant_collection_name,
+            points_selector=[str(photo_id) for photo_id in photo_ids],
             wait=True,
         )
 

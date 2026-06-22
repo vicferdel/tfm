@@ -1,4 +1,5 @@
 import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded'
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
 import ImageRoundedIcon from '@mui/icons-material/ImageRounded'
 import TravelExploreRoundedIcon from '@mui/icons-material/TravelExploreRounded'
@@ -10,6 +11,7 @@ import {
   Card,
   CardActionArea,
   CardActions,
+  Checkbox,
   Chip,
   LinearProgress,
   Skeleton,
@@ -23,12 +25,23 @@ import { formatPhotoDate, getSourceLabel } from '@/utils/formatters'
 
 interface PhotoCardProps {
   photo: PhotoItem
+  isSelected?: boolean
+  selectionMode?: boolean
   onClick: (photoId: string) => void
   onDelete: (photoId: string) => void
   onFindSimilar: (photoId: string) => void
+  onToggleSelect: (photoId: string) => void
 }
 
-export function PhotoCard({ photo, onClick, onDelete, onFindSimilar }: PhotoCardProps) {
+export function PhotoCard({
+  photo,
+  isSelected = false,
+  selectionMode = false,
+  onClick,
+  onDelete,
+  onFindSimilar,
+  onToggleSelect,
+}: PhotoCardProps) {
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
@@ -40,9 +53,19 @@ export function PhotoCard({ photo, onClick, onDelete, onFindSimilar }: PhotoCard
       sx={{
         borderRadius: 5,
         overflow: 'hidden',
+        outline: isSelected ? '2px solid' : 'none',
+        outlineColor: 'primary.main',
       }}
+    >
+      <CardActionArea
+        onClick={() => {
+          if (selectionMode) {
+            onToggleSelect(photo.id)
+            return
+          }
+          onClick(photo.id)
+        }}
       >
-        <CardActionArea onClick={() => onClick(photo.id)}>
         <Box
           sx={{
             position: 'relative',
@@ -91,16 +114,39 @@ export function PhotoCard({ photo, onClick, onDelete, onFindSimilar }: PhotoCard
               left: 14,
               right: 14,
               justifyContent: 'space-between',
+              alignItems: 'flex-start',
             }}
           >
             <Chip icon={<ImageRoundedIcon />} label={getSourceLabel(photo.source)} size="small" />
-            <Chip
-              color="default"
-              icon={<CalendarMonthRoundedIcon />}
-              label={formatPhotoDate(photo.createdAt)}
-              size="small"
-              sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-            />
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <Checkbox
+                checked={isSelected}
+                color="primary"
+                icon={<CheckCircleRoundedIcon sx={{ color: 'rgba(255,255,255,0.72)' }} />}
+                checkedIcon={<CheckCircleRoundedIcon />}
+                slotProps={{
+                  input: { 'aria-label': `Seleccionar ${photo.name}` },
+                }}
+                onClick={(event) => {
+                  event.stopPropagation()
+                }}
+                onChange={() => {
+                  onToggleSelect(photo.id)
+                }}
+                sx={{
+                  p: 0.25,
+                  bgcolor: 'rgba(255,255,255,0.82)',
+                  borderRadius: 999,
+                }}
+              />
+              <Chip
+                color="default"
+                icon={<CalendarMonthRoundedIcon />}
+                label={formatPhotoDate(photo.createdAt)}
+                size="small"
+                sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+              />
+            </Stack>
           </Stack>
 
           {photo.processingStatus && photo.processingStatus !== 'ready' ? (
@@ -141,30 +187,30 @@ export function PhotoCard({ photo, onClick, onDelete, onFindSimilar }: PhotoCard
             ) : null}
           </Stack>
         </Box>
-        </CardActionArea>
-        <CardActions sx={{ px: 1.5, pb: 1.5, pt: 0, justifyContent: 'space-between' }}>
-          <Button
-            size="small"
-            startIcon={<TravelExploreRoundedIcon />}
-            onClick={(event) => {
-              event.stopPropagation()
-              onFindSimilar(photo.id)
-            }}
-          >
-            Parecidas
-          </Button>
-          <Button
-            color="error"
-            size="small"
-            startIcon={<DeleteOutlineRoundedIcon />}
-            onClick={(event) => {
-              event.stopPropagation()
-              onDelete(photo.id)
-            }}
-          >
-            Borrar
-          </Button>
-        </CardActions>
+      </CardActionArea>
+      <CardActions sx={{ px: 1.5, pb: 1.5, pt: 0, justifyContent: 'space-between' }}>
+        <Button
+          size="small"
+          startIcon={<TravelExploreRoundedIcon />}
+          onClick={(event) => {
+            event.stopPropagation()
+            onFindSimilar(photo.id)
+          }}
+        >
+          Parecidas
+        </Button>
+        <Button
+          color="error"
+          size="small"
+          startIcon={<DeleteOutlineRoundedIcon />}
+          onClick={(event) => {
+            event.stopPropagation()
+            onDelete(photo.id)
+          }}
+        >
+          
+        </Button>
+      </CardActions>
     </Card>
   )
 }

@@ -23,6 +23,42 @@ Desde el punto de vista funcional, el usuario sube una foto, el sistema la anali
 - `redis`: broker/backend de Celery cuando el procesamiento se desacopla de la API.
 - `qdrant`: base de datos vectorial para almacenar embeddings y ejecutar búsquedas por similitud.
 
+## APK contra API local con Cloudflare Tunnel
+
+Si quieres que el APK consuma una API que corre en tu propio ordenador, la app ya permite inyectar la URL pública del backend en build time.
+
+### 1. Levanta el backend en local
+
+La API debe quedar accesible en `http://127.0.0.1:8000` o en la URL que pongas en `LOCAL_API_URL`.
+
+### 2. Crea y enruta un tunnel nombrado de Cloudflare
+
+Ejemplo de flujo inicial:
+
+```bash
+cloudflared tunnel login
+cloudflared tunnel create tfm-api
+cloudflared tunnel route dns tfm-api api.vicferdel.org
+```
+
+Después exporta las variables que necesita el helper:
+
+```bash
+export CLOUDFLARED_TUNNEL_ID=<uuid-del-tunnel>
+export CLOUDFLARED_CREDENTIALS_FILE=$HOME/.cloudflared/<uuid-del-tunnel>.json
+export CLOUDFLARED_HOSTNAME=api.vicferdel.org
+export LOCAL_API_URL=http://127.0.0.1:8000
+pnpm run tunnel:api
+```
+
+### 3. Genera el APK apuntando al tunnel
+
+```bash
+MOBILE_API_BASE_URL=https://api.vicferdel.org/api pnpm run cap:apk:tunnel
+```
+
+También puedes copiar [.env.mobile.example](</Users/victor/desarrollo/tfm/.env.mobile.example>) y usar ese valor como referencia para tu hostname final.
+
 ## Componentes del backend
 
 ### 1. API HTTP con FastAPI

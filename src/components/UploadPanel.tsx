@@ -2,12 +2,12 @@ import AddPhotoAlternateRoundedIcon from '@mui/icons-material/AddPhotoAlternateR
 import FolderOpenRoundedIcon from '@mui/icons-material/FolderOpenRounded'
 import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded'
 import UploadRoundedIcon from '@mui/icons-material/UploadRounded'
-import { Alert, Box, Button, Chip, Grid, Paper, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Chip, Grid, LinearProgress, Paper, Stack, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 
-import { GooglePhotosConnect } from '@/components/GooglePhotosConnect'
+import { ConfirmationDialog } from '@/components/ConfirmationDialog'
 import { uploadPhotos } from '@/services/api'
 
 interface UploadPanelProps {
@@ -15,15 +15,38 @@ interface UploadPanelProps {
   onUploaded: () => Promise<void>
 }
 
+const allowedImageExtensions = new Set([
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.gif',
+  '.bmp',
+  '.tif',
+  '.tiff',
+  '.heic',
+  '.heif',
+  '.avif',
+])
+
+function isSupportedImageFile(file: File) {
+  const filename = file.name.toLowerCase()
+  return [...allowedImageExtensions].some((extension) => filename.endsWith(extension))
+}
+
 export function UploadPanel({ photosCount, onUploaded }: UploadPanelProps) {
   const [error, setError] = useState<string | null>(null)
   const [isUploading, setIsUploading] = useState(false)
+  const [folderDialogOpen, setFolderDialogOpen] = useState(false)
   const folderInputRef = useRef<HTMLInputElement | null>(null)
   const cameraInputRef = useRef<HTMLInputElement | null>(null)
 
   const handleDrop = useCallback(
-    async (acceptedFiles: File[]) => {
+    async (incomingFiles: File[]) => {
+      const acceptedFiles = incomingFiles.filter(isSupportedImageFile)
+
       if (acceptedFiles.length === 0) {
+        setError('No se encontraron archivos de imagen compatibles en la selección.')
         return
       }
 
@@ -105,6 +128,7 @@ export function UploadPanel({ photosCount, onUploaded }: UploadPanelProps) {
           }}
         >
           <Stack spacing={2}>
+            {isUploading ? <LinearProgress sx={{ borderRadius: 999 }} /> : null}
             <Stack
               direction={{ xs: 'column', sm: 'row' }}
               spacing={1.25}
@@ -133,6 +157,7 @@ export function UploadPanel({ photosCount, onUploaded }: UploadPanelProps) {
             <Box
               {...getRootProps()}
               sx={{
+                pointerEvents: isUploading ? 'none' : 'auto',
                 border: (theme) =>
                   `1.5px dashed ${alpha(theme.palette.primary.main, isDragActive ? 0.9 : 0.35)}`,
                 borderRadius: 5,
@@ -183,6 +208,7 @@ export function UploadPanel({ photosCount, onUploaded }: UploadPanelProps) {
                 </Typography>
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
                   <Button
+                    disabled={isUploading}
                     startIcon={<AddPhotoAlternateRoundedIcon />}
                     variant="contained"
                     onClick={() => {
@@ -192,6 +218,7 @@ export function UploadPanel({ photosCount, onUploaded }: UploadPanelProps) {
                     Seleccionar fotos
                   </Button>
                   <Button
+                    disabled={isUploading}
                     startIcon={<PhotoCameraRoundedIcon />}
                     variant="outlined"
                     onClick={openCameraPicker}
@@ -199,16 +226,16 @@ export function UploadPanel({ photosCount, onUploaded }: UploadPanelProps) {
                     Capturar foto
                   </Button>
                   <Button
+                    disabled={isUploading}
                     startIcon={<FolderOpenRoundedIcon />}
                     variant="outlined"
-                    onClick={openFolderPicker}
+                    onClick={() => {
+                      setFolderDialogOpen(true)
+                    }}
                   >
                     Seleccionar carpeta
                   </Button>
                 </Stack>
-                <Typography variant="body2" color="text.secondary">
-                  El backend genera miniaturas, embeddings y sugerencias sin borrar nada automáticamente.
-                </Typography>
               </Stack>
             </Box>
 
@@ -216,27 +243,22 @@ export function UploadPanel({ photosCount, onUploaded }: UploadPanelProps) {
           </Stack>
         </Paper>
       </Grid>
-
-      <Grid size={{ xs: 12, lg: 4 }}>
-        <Paper
-          variant="outlined"
-          sx={{
-            p: { xs: 2.5, md: 3 },
-            borderRadius: 6,
-            height: '100%',
-          }}
-        >
-          <Stack spacing={2}>
-            <Typography variant="h6" sx={{ fontWeight: 800 }}>
-              Proveedores cloud
-            </Typography>
-            <GooglePhotosConnect />
-            <Alert severity="warning" sx={{ borderRadius: 4 }}>
-              Google Photos queda como importador futuro. El MVP actual organiza las fotos ya subidas al backend.
-            </Alert>
-          </Stack>
-        </Paper>
-      </Grid>
+      <ConfirmationDialog
+        cancelLabel="Cancelar"
+        confirmLabel="Elegir carpeta"
+        description="Abriremos el selector del sistema para que elijas una carpeta con imágenes. Después podrás revisar y subir su contenido al backend."
+        open={folderDialogOpen}
+        title="Seleccionar carpeta"
+        onClose={() => {
+          if (!isUploading) {
+            setFolderDialogOpen(false)
+          }
+        }}
+        onConfirm={() => {
+          setFolderDialogOpen(false)
+          openFolderPicker()
+        }}
+      />
     </Grid>
   )
 }

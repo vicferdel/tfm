@@ -67,8 +67,8 @@ export const navigationItems: NavigationItem[] = [
 ]
 
 export const routeTitles: Record<string, string> = {
-  '/': 'Galería Premium',
-  '/photos': 'TFM',
+  '/': 'Galería',
+  '/photos': 'Fotos',
   '/albums': 'Álbumes Dinámicos',
   '/similar-groups': 'Grupos Similares',
   '/suggestions': 'Sugerencias de Eliminación',

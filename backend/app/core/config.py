@@ -19,7 +19,17 @@ class Settings(BaseSettings):
     qdrant_collection_name: str = "photo_embeddings"
     upload_dir: str = "./storage/uploads"
     thumbnail_dir: str = "./storage/thumbnails"
-    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173", "capacitor://localhost"])
+    cors_origins: list[str] = Field(
+        default_factory=lambda: [
+            "http://localhost",
+            "https://localhost",
+            "http://localhost:5173",
+            "http://127.0.0.1",
+            "http://127.0.0.1:5173",
+            "capacitor://localhost",
+        ]
+    )
+    cors_origin_regex: str = r"^(capacitor://localhost|https?://(localhost|127\.0\.0\.1)(:\d+)?)$"
     clip_model_name: str = "sentence-transformers/clip-ViT-B-32"
     similarity_duplicate_threshold: float = 0.97
     similarity_similar_threshold: float = 0.9
